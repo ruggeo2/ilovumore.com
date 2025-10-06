@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Someday I'll See You</title>
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(ellipse at bottom, #1a001f 0%, #330033 100%);
+  color:white;
+  text-align:center;
+  overflow:hidden;
+}
+
+/* --- Warning Screen --- */
+#warningScreen {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:black;
+  color:white;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  z-index:9999;
+}
+#warningScreen h2 {
+  font-size:2rem;
+  margin-bottom:20px;
+}
+#warningButtons button {
+  margin:10px;
+  padding:12px 25px;
+  font-size:1rem;
+  border:none;
+  border-radius:10px;
+  background:#d291ff;
+  color:black;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 0 8px #9933ff;
+}
+#warningButtons button:hover {
+  background:#b366ff;
+  box-shadow:0 0 12px #ff99ff;
+}
+
+h1#title {
+  font-size:2.5rem;
+  margin-top:40px;
+  color:#e5b3ff;
+  text-shadow:0 0 10px #cc66ff, 0 0 20px #9933cc;
+  transition: all 0.5s ease;
+}
+h1.win {
+  animation: glow 1s infinite alternate;
+  color:#ffccff;
+}
+@keyframes glow {
+  0%,100%{text-shadow:0 0 10px #ff99ff,0 0 20px #ff66ff;}
+  50%{text-shadow:0 0 25px #ff66ff,0 0 50px #ff33ff;}
+}
+#slot-machine {
+  display:inline-block;
+  background:#220022;
+  border:3px solid #d291ff;
+  border-radius:20px;
+  padding:30px;
+  box-shadow:0 0 20px #9900ff;
+  margin-top:50px;
+}
+.slots {
+  display:flex;
+  justify-content:center;
+  margin-bottom:20px;
+}
+.slot {
+  width:70px;
+  height:70px;
+  background:black;
+  border:3px solid #fff;
+  border-radius:12px;
+  margin:0 12px;
+  font-size:2.2rem;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#e5b3ff;
+  font-weight:bold;
+  box-shadow:0 0 10px #b366ff;
+}
+#spin {
+  padding:12px 25px;
+  font-size:1rem;
+  border:none;
+  border-radius:10px;
+  background:#d291ff;
+  color:black;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 0 8px #9933ff;
+}
+#spin:hover {
+  background:#b366ff;
+  box-shadow:0 0 12px #ff99ff;
+}
+#blackout {
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:black;
+  opacity:0;
+  z-index:5000;
+  transition: opacity 10s;
+}
+#jumpscare {
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:black;
+  justify-content:center;
+  align-items:center;
+  z-index:9998;
+}
+#jumpscare img {
+  max-width:100%;
+  max-height:100%;
+}
+#chatContainer {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 360px;
+  max-width: 90%;
+  height: 400px;
+  background: #1a001f;
+  border-radius: 20px;
+  padding: 10px;
+  overflow-y: auto;
+  box-shadow: 0 0 20px #330033;
+  z-index: 6000;
+  display: none;
+}
+.chatBubble {
+  background: #330033;
+  color: #fff;
+  padding: 10px 15px;
+  border-radius: 20px;
+  margin: 8px;
+  max-width: 80%;
+  word-wrap: break-word;
+  box-shadow: 0 0 5px #9900ff;
+}
+#typingIndicator {
+  display: none;
+  margin: 5px 0;
+  font-style: italic;
+  color: #ccc;
+}
+#cameraContainer {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: black;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  z-index: 7000;
+}
+#playerCam, #creepyVid {
+  width: 45%;
+  border: 3px solid #d291ff;
+  border-radius: 10px;
+  box-shadow: 0 0 15px #9933ff;
+}
+#finalMessage {
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  font-size:2.2rem;
+  color:#e5b3ff;
+  text-shadow:0 0 20px #cc66ff, 0 0 40px #9933cc;
+  z-index:8000;
+}
+</style>
+</head>
+<body>
+
+<!-- Warning screen -->
+<div id="warningScreen">
+  <h2>Are you a weak-hearted individual?</h2>
+  <div id="warningButtons">
+    <button id="yesWeak">Yes</button>
+    <button id="noWeak">No</button>
+  </div>
+</div>
+
+<h1 id="title" style="display:none;">Someday I'll See You</h1>
+<div id="slot-machine" style="display:none;">
+  <div class="slots">
+    <div class="slot" id="slot1">?</div>
+    <div class="slot" id="slot2">?</div>
+    <div class="slot" id="slot3">?</div>
+  </div>
+  <button id="spin">Spin</button>
+</div>
+
+<div id="blackout"></div>
+<div id="jumpscare"><img src="Harper.png" alt="Jumpscare"></div>
+
+<div id="chatContainer">
+  <div id="messages"></div>
+  <div id="typingIndicator">ILL SEE YOU is typing<span id="dots"></span></div>
+</div>
+
+<div id="cameraContainer">
+  <video id="creepyVid" autoplay muted loop src="Someday.mp4"></video>
+  <video id="playerCam" autoplay playsinline></video>
+</div>
+
+<div id="finalMessage">Someday, I'll See You.</div>
+
+<audio id="harp" src="harp.mp3"></audio>
+<audio id="noise" src="noise.mp3"></audio>
+<audio id="endingMusic" src="hinahanap.mp3" loop></audio>
+
+<script>
+const symbols=["🍒","🍇","🍋","⭐","💎","🌸","💜"];
+const spinBtn=document.getElementById("spin");
+const reels=[document.getElementById("slot1"),document.getElementById("slot2"),document.getElementById("slot3")];
+const blackout=document.getElementById("blackout");
+const harp=document.getElementById("harp");
+const jumpscare=document.getElementById("jumpscare");
+const noise=document.getElementById("noise");
+const title=document.getElementById("title");
+const chatContainer=document.getElementById("chatContainer");
+const messagesDiv=document.getElementById("messages");
+const typingIndicator=document.getElementById("typingIndicator");
+const dots=document.getElementById("dots");
+const cameraContainer=document.getElementById("cameraContainer");
+const playerCam=document.getElementById("playerCam");
+const creepyVid=document.getElementById("creepyVid");
+const finalMessage=document.getElementById("finalMessage");
+const warningScreen=document.getElementById("warningScreen");
+const yesWeak=document.getElementById("yesWeak");
+const noWeak=document.getElementById("noWeak");
+const endingMusic=document.getElementById("endingMusic");
+
+let spamCounter=0;
+let lastSpinTime=0;
+let animating=false;
+
+yesWeak.onclick=()=>{ 
+  window.location.href="https://www.google.com/search?q=Epilepsy%2C+dont+play+this+game+if+you+are+a+weak+hearted+individual+or+a+person+who+cannot+handle+such+imagery%2C+thank+you.+&udm=2"; 
+};
+noWeak.onclick=()=>{
+  warningScreen.style.display="none";
+  title.style.display="block";
+  document.getElementById("slot-machine").style.display="inline-block";
+};
+
+function spin(){
+  if(animating) return;
+  const now=Date.now();
+  if(now-lastSpinTime<300) spamCounter++;
+  else spamCounter=1;
+  lastSpinTime=now;
+  if(spamCounter>10){
+    jumpscare.style.display="flex";
+    noise.play();
+    setTimeout(()=>{ jumpscare.style.display="none"; },3000);
+    spamCounter=0;
+    return;
+  }
+  let final=[];
+  reels.forEach((slot,i)=>{
+    let count=0;
+    let interval=setInterval(()=>{
+      slot.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+      count++;
+      if(count>15+i*5){
+        clearInterval(interval);
+        final[i]=slot.textContent;
+        if(i===2){
+          if(final[0]===final[1] && final[1]===final[2]){
+            title.innerText="Yeah Right!";
+            title.classList.add("win");
+            animating=true;
+            triggerWin();
+          } else {
+            title.innerText="Someday I'll See You";
+            title.classList.remove("win");
+          }
+        }
+      }
+    },100);
+  });
+}
+
+function triggerWin(){
+  blackout.style.display="block";
+  void blackout.offsetWidth;
+  blackout.style.opacity=1;
+  harp.play();
+  setTimeout(()=>{ chatContainer.style.display="block"; showChatMessages(); },10000);
+}
+
+function showChatMessages(){
+  const msgs=[
+    "HAIIIIII!!! How are you :>>>",
+    "I hope your doing really good these days. You are doing good right?",
+    "That's good to hear whether yes or not atleast i could know :p",
+    "i wish i could lay down beside you on the grass in the night then watch the stars with you",
+    "Im sorry i pulled the prank... i got abit jealous :/",
+    "I hope you enjoyed the stay. ill see you next time tigirl :>",
+    "Wait! I wanted to give you something, I've been wanting to send this. I wrote something for you, I hope you like it :>",
+    "'Beneath thy heavens' jeweled dome, Upon the grass where favourable flowers like you take place. Thy stars above in our silent glare As though to guard our tender gaze, i shall wipe the tears off your face. tis that you shan't cry my love. And in their light, pure so far, i find heaven where thou art.",
+    "I know its not much really but i hope you liked it",
+    "*User has left chat*",
+    "Hey, I wanna see you."
+  ];
+  let delay=0;
+  msgs.forEach((msg,index)=>{
+    setTimeout(()=>{
+      typingIndicator.style.display="block";
+      let dotCount=0;
+      const dotInterval=setInterval(()=>{
+        dotCount=(dotCount+1)%4;
+        dots.innerText=".".repeat(dotCount);
+      },500);
+      setTimeout(()=>{
+        clearInterval(dotInterval);
+        typingIndicator.style.display="none";
+        const bubble=document.createElement('div');
+        bubble.className='chatBubble';
+        bubble.innerText=msg;
+        messagesDiv.appendChild(bubble);
+        messagesDiv.scrollTop=messagesDiv.scrollHeight;
+        if(index===msgs.length-1){
+          setTimeout(startCameraScene,3000);
+        }
+      },3000);
+    },delay);
+    delay+=4000;
+  });
+}
+
+function startCameraScene(){
+  chatContainer.style.display="none";
+  cameraContainer.style.display="flex";
+  navigator.mediaDevices.getUserMedia({video:true})
+    .then(stream=>{
+      playerCam.srcObject=stream;
+      setTimeout(()=>{
+        cameraContainer.style.display="none";
+        finalMessage.style.display="block";
+        endingMusic.volume=0.5;
+        endingMusic.play();
+      },1000);
+    })
+    .catch(()=>{
+      cameraContainer.style.display="none";
+      finalMessage.style.display="block";
+      endingMusic.volume=0.5;
+      endingMusic.play();
+    });
+}
+
+spinBtn.addEventListener("click",spin);
+</script>
+</body>
+</html>
